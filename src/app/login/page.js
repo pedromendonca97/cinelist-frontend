@@ -1,20 +1,54 @@
 "use client"
-import { useState } from "react"
 
-export default function Login() {
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { login } from "@/services/auth"
+
+export default function LoginPage() {
+  const router = useRouter()
+
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setError("")
+    setLoading(true)
+
+    try {
+      const data = await login(email, password)
+
+      localStorage.setItem("token", data.token)
+
+      router.push("/movies")
+    } catch (err) {
+      setError("Email ou senha inválidos")
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <form className="bg-zinc-800 p-8 rounded-lg w-full max-w-sm space-y-4">
-        <h1 className="text-xl font-semibold text-center">Entrar</h1>
+    <div className="min-h-screen flex items-center justify-center bg-zinc-950">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-zinc-900 p-8 rounded-lg w-full max-w-sm"
+      >
+        <h1 className="text-2xl font-bold mb-6 text-center">Login</h1>
+
+        {error && (
+          <p className="text-red-500 text-sm mb-4 text-center">{error}</p>
+        )}
 
         <input
+          type="email"
           placeholder="Email"
           value={email}
           onChange={e => setEmail(e.target.value)}
-          className="w-full px-3 py-2 rounded bg-zinc-700"
+          className="w-full mb-3 p-3 rounded bg-zinc-800 text-white"
+          required
         />
 
         <input
@@ -22,11 +56,16 @@ export default function Login() {
           placeholder="Senha"
           value={password}
           onChange={e => setPassword(e.target.value)}
-          className="w-full px-3 py-2 rounded bg-zinc-700"
+          className="w-full mb-4 p-3 rounded bg-zinc-800 text-white"
+          required
         />
 
-        <button className="w-full bg-red-500 py-2 rounded font-medium">
-          Entrar
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-red-600 hover:bg-red-700 transition p-3 rounded font-semibold"
+        >
+          {loading ? "Entrando..." : "Entrar"}
         </button>
       </form>
     </div>
