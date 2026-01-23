@@ -1,55 +1,40 @@
 "use client"
 
-import { getPopularMovies, searchMovies } from "@/services/movies"
-import { useEffect, useState } from "react"
-import { useAuth } from "@/contexts/AuthContext"
-import { useRouter, useSearchParams } from "next/navigation"
-import { useFavorites } from "@/contexts/FavoritesContext"
-import { addFavorite, removeFavorites } from "@/services/favorites"
-import { useRef, useCallback } from "react"
-
+import { useEffect, useMemo, useRef, useState, useCallback } from "react"
 import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+
+import { useAuth } from "@/contexts/AuthContext"
+import { useFavorites } from "@/contexts/FavoritesContext"
+
+import { addFavorite, removeFavorites } from "@/services/favorites"
+import {
+  getPopularMovies,
+  searchMovies,
+  getGenres,
+  discoverMovies
+} from "@/services/movies"
 
 export default function MoviesPage() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const searchQuery = (searchParams.get("search") || "").trim()
+
+  const { isAuthenticated, loading: authLoading } = useAuth()
+  const { favorites, reloadFavorites } = useFavorites()
+
   const [movies, setMovies] = useState([])
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(false)
-
-  const searchParams = useSearchParams()
-  const searchQuery = searchParams.get("search")
-  const genre = searchParams.get("genre")
-
-  const { favorites, reloadFavorites } = useFavorites()
-  const { isAuthenticated, loading: authLoading } = useAuth()
-  const router = useRouter()
-
   const [hasMore, setHasMore] = useState(true)
-  const observer = useRef()
 
-  const lastMovieRef = useCallback(node => {
-    if (loading) return
+  const [genres, setGenres] = useState([])
+  const [selectedGenres, setSelectedGenres] = useState([])
 
-    if (observer.current) observer.current.disconnect()
-
-    observer.current = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting && hasMore) {
-        setPage(prev => prev + 1)
-      }
-    })
-
-    if (node) observer.current.observe(node)
-  }, [loading, hasMore])
-
-  useEffect(() => {
-    setMovies([])
-    setPage(1)
-    setHasMore(true)
-  }, [searchQuery])
+  const observer = useRef(null)
 
   function isMovieFavorite(movieId) {
-    return favorites.some(
-      fav => Number(fav.movie_id) === Number(movieId)
-    )
+    return favorites.some(fav => Number(fav.movie_id) === Number(movieId))
   }
 
   async function toggleFavorite(movie, event) {
@@ -67,39 +52,93 @@ export default function MoviesPage() {
     reloadFavorites()
   }
 
+  // 🔐 Proteção
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       router.push("/login")
     }
   }, [authLoading, isAuthenticated, router])
 
+  // 🎭 Carrega lista de gêneros (uma vez)
   useEffect(() => {
     if (!isAuthenticated) return
+
+    async function loadGenres() {
+      try {
+        const data = await getGenres()
+        setGenres(Array.isArray(data) ? data : [])
+      } catch {
+        setGenres([])
+      }
+    }
+
+    loadGenres()
+  }, [isAuthenticated])
+
+  // ✅ Se mudou busca ou gêneros, reseta lista/página
+  const selectedGenresParam = useMemo(() => {
+    return selectedGenres.length ? selectedGenres.join(",") : ""
+  }, [selectedGenres])
+
+  useEffect(() => {
+    // reset quando mudar query ou gêneros
+    setMovies([])
+    setPage(1)
+    setHasMore(true)
+  }, [searchQuery, selectedGenresParam])
+
+  // 🎬 Carrega filmes (popular | search | discover)
+  useEffect(() => {
+    if (!isAuthenticated) return
+    if (!hasMore) return
 
     async function loadMovies() {
       setLoading(true)
 
       try {
-        const data = searchQuery
-          ? await searchMovies(searchQuery, page, genre)
-          : await getPopularMovies(page, genre)
+        let data
 
-        const newMovies = data.movies ?? []
-
-        setMovies(prev =>
-          page === 1 ? newMovies : [...prev, ...newMovies]
-        )
-
-        if (!newMovies.length) {
-          setHasMore(false)
+        // Regra simples (por enquanto):
+        // - se tem search -> usa /search
+        // - senão se tem gêneros -> usa /discover
+        // - senão -> populares
+        if (searchQuery) {
+          data = await searchMovies(searchQuery, page)
+        } else if (selectedGenresParam) {
+          data = await discoverMovies(selectedGenresParam, page)
+        } else {
+          data = await getPopularMovies(page)
         }
+
+        const newMovies = data?.movies ?? []
+        const totalPages = data?.totalPages ?? 1
+
+        setMovies(prev => (page === 1 ? newMovies : [...prev, ...newMovies]))
+        setHasMore(page < totalPages)
       } finally {
         setLoading(false)
       }
     }
 
     loadMovies()
-  }, [isAuthenticated, page, searchQuery])
+  }, [isAuthenticated, page, searchQuery, selectedGenresParam, hasMore])
+
+  // ♾️ Infinite scroll (último card)
+  const lastMovieRef = useCallback(
+    node => {
+      if (loading) return
+      if (observer.current) observer.current.disconnect()
+
+      observer.current = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting && hasMore) {
+          setPage(prev => prev + 1)
+        }
+      })
+
+      if (node) observer.current.observe(node)
+    },
+    [loading, hasMore]
+  )
 
   if (authLoading) {
     return (
@@ -111,49 +150,36 @@ export default function MoviesPage() {
 
   if (!isAuthenticated) return null
 
-  function highlight(text, term) {
-    if (!term) return text
-
-    const regex = new RegExp(`(${term})`, "gi")
-
-    return text.split(regex).map((part, index) =>
-      part.toLowerCase() === term.toLowerCase() ? (
-        <span key={index} className="text-red-500">
-          {part}
-        </span>
-      ) : (
-        part
-      )
-    )
-  }
-
   return (
-    <div className="p-6 pt-20">
+    <div className="p-6">
+      {/* 🎯 Filtro por gênero */}
+      <div className="mb-6">
+        <h2 className="text-lg font-semibold mb-3">Filtrar por gênero</h2>
 
-      {/* 🔍 Feedback da busca */}
-      {searchQuery && (
-        <p className="mb-4 text-sm text-zinc-400">
-          Resultados para: <strong>{searchQuery}</strong>
-        </p>
-      )}
-
-      {/* ⏳ Loading */}
-      {loading && <p className="mb-4">Carregando...</p>}
-
-      {/* ❌ Estado vazio */}
-      {!loading && !movies.length && (
-        <p className="text-zinc-400">
-          Nenhum filme encontrado para essa busca.
-        </p>
-      )}
+        <div className="flex flex-wrap gap-4">
+          {genres.map(genre => (
+            <label
+              key={genre.id}
+              className="flex items-center gap-2 text-sm cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                checked={selectedGenres.includes(genre.id)}
+                onChange={() => {
+                  setSelectedGenres(prev =>
+                    prev.includes(genre.id)
+                      ? prev.filter(g => g !== genre.id)
+                      : [...prev, genre.id]
+                  )
+                }}
+              />
+              {genre.name}
+            </label>
+          ))}
+        </div>
+      </div>
 
       {/* 🎬 Grid */}
-      {loading && (
-        <p className="mt-6 text-center text-zinc-400">
-          Carregando mais filmes...
-        </p>
-      )}
-      
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {movies.map((movie, index) => {
           const favorite = isMovieFavorite(movie.id)
@@ -167,9 +193,9 @@ export default function MoviesPage() {
             >
               <button
                 onClick={e => toggleFavorite(movie, e)}
-                className={`absolute top-2 right-2 z-10 p-1 rounded-full
-            ${favorite ? "bg-red-600" : "bg-zinc-800"}
-          `}
+                className={`absolute top-2 right-2 z-10 p-1 rounded-full ${favorite ? "bg-red-600" : "bg-zinc-800"
+                  }`}
+                title={favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
               >
                 ❤️
               </button>
@@ -181,15 +207,22 @@ export default function MoviesPage() {
                 />
 
                 <div className="p-2">
-                  <h2 className="text-sm font-semibold">
-                    {highlight(movie.title, searchQuery)}
-                  </h2>
+                  <h2 className="text-sm font-semibold">{movie.title}</h2>
                 </div>
               </Link>
             </div>
           )
         })}
       </div>
+
+      {/* estados */}
+      {!loading && movies.length === 0 && (
+        <p className="mt-8 text-zinc-400">Nenhum filme encontrado.</p>
+      )}
+
+      {loading && (
+        <p className="mt-6 text-center text-zinc-400">Carregando...</p>
+      )}
     </div>
   )
 }

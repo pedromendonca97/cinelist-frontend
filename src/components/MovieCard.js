@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
+import { useState } from "react"
 
 export default function MovieCard({
   movieId = 1,
@@ -11,19 +11,15 @@ export default function MovieCard({
   const [isFavorite, setIsFavorite] = useState(defaultFavorite)
 
   function toggleFavorite(e) {
-    e.preventDefault() // 🚨 impede navegar ao clicar no coração
+    e.preventDefault()
     e.stopPropagation()
 
     setIsFavorite(prev => !prev)
-
-    // FUTURO:
-    // if (isFavorite) removeFavorite(movieId)
-    // else addFavorite(movieId)
   }
 
   return (
     <Link
-      href={`/movie/${movieId}`}
+      href={`/movies/${movieId}`}
       className="group relative block"
     >
       {/* Botão de favorito */}

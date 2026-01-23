@@ -24,3 +24,18 @@ export async function getMovieById(id) {
 
   return response.data
 }
+
+export async function getGenres() {
+  const response = await api.get("/movies/genres")
+  return response.data
+}
+
+export async function discoverMovies(genres, page = 1) {
+  const response = await api.get("/movies/discover", {
+    params: {
+      genres,
+      page
+    }
+  })
+  return response.data
+}
