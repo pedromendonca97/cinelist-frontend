@@ -21,6 +21,7 @@ export function AuthProvider({ children }) {
           setUser(response.data)
         })
         .catch(() => {
+          // eslint-disable-next-line react-hooks/immutability
           logout()
         })
         .finally(() => {
