@@ -84,6 +84,22 @@ export default function MoviesPage() {
 
   if (!isAuthenticated) return null
 
+  function highlight(text, term) {
+    if (!term) return text
+
+    const regex = new RegExp(`(${term})`, "gi")
+
+    return text.split(regex).map((part, index) =>
+      part.toLowerCase() === term.toLowerCase() ? (
+        <span key={index} className="text-red-500">
+          {part}
+        </span>
+      ) : (
+        part
+      )
+    )
+  }
+
   return (
     <div className="p-6 pt-20">
 
@@ -131,7 +147,7 @@ export default function MoviesPage() {
 
                 <div className="p-2">
                   <h2 className="text-sm font-semibold">
-                    {movie.title}
+                    {highlight(movie.title, searchQuery)}
                   </h2>
                 </div>
               </Link>

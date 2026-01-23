@@ -2,17 +2,21 @@
 
 import Link from "next/link"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useState, useEffect } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/contexts/AuthContext"
 import { useFavorites } from "@/contexts/FavoritesContext"
 
 
 export default function Navbar() {
-  const [search, setSearch] = useState("")
   const { isAuthenticated, loading, logout } = useAuth()
 
   const router = useRouter()
+
+  const searchParams = useSearchParams()
+  const initialSearch = searchParams.get("search") || ""
+
+  const [search, setSearch] = useState(initialSearch)
 
   const { favoritesCount } = useFavorites()
 
@@ -21,7 +25,18 @@ export default function Navbar() {
     router.push("/login")
   }
 
-  // evita o bug visual de mostrar "Entrar" antes do /me responder
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (search) {
+        router.push(`/movies?search=${search}`)
+      } else {
+        router.push("/movies")
+      }
+    }, 500) // 500ms debounce
+
+    return () => clearTimeout(timeout)
+  }, [search, router])
+
   if (loading) return null
 
   return (
@@ -32,17 +47,23 @@ export default function Navbar() {
           Cinelist
         </Link>
 
-        <input
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          onKeyDown={e => {
-            if (e.key === "Enter") {
-              router.push(`/movies?search=${search}`)
-            }
-          }}
-          placeholder="Buscar filmes..."
-          className="w-64 px-3 py-2 rounded bg-zinc-800 text-sm outline-none focus:ring-2 focus:ring-red-500"
-        />
+        <div className="relative">
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Buscar filmes..."
+            className="w-64 px-3 py-2 pr-8 rounded bg-zinc-800 text-sm outline-none focus:ring-2 focus:ring-red-500"
+          />
+
+          {search && (
+            <button
+              onClick={() => setSearch("")}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+            >
+              ✕
+            </button>
+          )}
+        </div>
 
         <nav className="flex gap-4 text-sm items-center">
 
