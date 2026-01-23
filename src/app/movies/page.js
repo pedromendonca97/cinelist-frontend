@@ -17,6 +17,7 @@ export default function MoviesPage() {
 
   const searchParams = useSearchParams()
   const searchQuery = searchParams.get("search")
+  const genre = searchParams.get("genre")
 
   const { favorites, reloadFavorites } = useFavorites()
   const { isAuthenticated, loading: authLoading } = useAuth()
@@ -80,8 +81,8 @@ export default function MoviesPage() {
 
       try {
         const data = searchQuery
-          ? await searchMovies(searchQuery, page)
-          : await getPopularMovies(page)
+          ? await searchMovies(searchQuery, page, genre)
+          : await getPopularMovies(page, genre)
 
         const newMovies = data.movies ?? []
 
