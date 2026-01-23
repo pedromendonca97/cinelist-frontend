@@ -121,7 +121,7 @@ export default function Navbar() {
             <button
               onClick={handleLogout}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
-                text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all duration-200"
+                text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all duration-200 cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span>Sair</span>

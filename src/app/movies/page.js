@@ -148,8 +148,8 @@ export default function MoviesPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-b from-primary/10 via-background to-background pt-8 pb-6 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto">
+      <div className="relative bg-gradient-to-b from-primary/10 via-background to-background pt-8 pb-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-center gap-3 mb-2">
             <Sparkles className="w-6 h-6 text-primary" />
             <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
@@ -167,37 +167,53 @@ export default function MoviesPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
         {/* Genre Filter */}
         <div className="mb-8">
-          <h2 className="text-sm font-semibold mb-4 text-muted-foreground uppercase tracking-wider">
-            Filtrar por gênero
-          </h2>
+          <div className="flex items-center justify-center gap-4 mb-4">
+            <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              Filtrar por genero
+            </h2>
+            {selectedGenres.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedGenres([])}
+                className="text-xs text-primary hover:text-primary/80 transition-colors cursor-pointer"
+              >
+                Limpar filtros ({selectedGenres.length})
+              </button>
+            )}
+          </div>
 
-          <div className="flex flex-wrap gap-2">
-            {genres.map(genre => {
-              const selected = selectedGenres.includes(genre.id)
+          <div className="relative">
+            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible sm:justify-center">
+              {genres.map(genre => {
+                const selected = selectedGenres.includes(genre.id)
 
-              return (
-                <button
-                  key={genre.id}
-                  type="button"
-                  onClick={() =>
-                    setSelectedGenres(prev =>
-                      prev.includes(genre.id)
-                        ? prev.filter(g => g !== genre.id)
-                        : [...prev, genre.id]
-                    )
-                  }
-                  className={`
-                    px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200
-                    ${selected
-                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                      : "bg-card border border-border text-muted-foreground hover:text-foreground hover:border-primary/50"
+                return (
+                  <button
+                    key={genre.id}
+                    type="button"
+                    onClick={() =>
+                      setSelectedGenres(prev =>
+                        prev.includes(genre.id)
+                          ? prev.filter(g => g !== genre.id)
+                          : [...prev, genre.id]
+                      )
                     }
-                  `}
-                >
-                  {genre.name}
-                </button>
-              )
-            })}
+                    className={`
+                      flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 cursor-pointer
+                      ${selected
+                        ? "bg-gradient-to-r from-primary to-accent text-white shadow-lg shadow-primary/30 scale-105"
+                        : "bg-card/50 border border-border text-muted-foreground hover:text-foreground hover:bg-card hover:border-primary/40 hover:scale-105"
+                      }
+                    `}
+                  >
+                    {genre.name}
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Fade edges on mobile */}
+            <div className="absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-background to-transparent pointer-events-none sm:hidden" />
           </div>
         </div>
 
@@ -209,7 +225,7 @@ export default function MoviesPage() {
 
             return (
               <div
-                key={movie.id}
+                key={`${movie.id}-${index}`}
                 ref={isLast ? lastMovieRef : null}
                 className="group relative animate-fade-in"
                 style={{ animationDelay: `${(index % 10) * 50}ms` }}

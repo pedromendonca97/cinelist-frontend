@@ -200,7 +200,7 @@ export default function MovieDetailsPage() {
               <button
                 onClick={handleFavorite}
                 className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold
-                  transition-all duration-200 active:scale-[0.98]
+                  transition-all duration-200 active:scale-[0.98] cursor-pointer
                   ${isFavorite
                     ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
                     : "bg-card border border-border text-foreground hover:border-primary/50"
@@ -215,7 +215,7 @@ export default function MovieDetailsPage() {
                   onClick={() => setShowTrailer(true)}
                   className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold
                     bg-card border border-border text-foreground hover:border-primary/50
-                    transition-all duration-200 active:scale-[0.98]"
+                    transition-all duration-200 active:scale-[0.98] cursor-pointer"
                 >
                   <Play className="w-5 h-5" />
                   Ver Trailer
