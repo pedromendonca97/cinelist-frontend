@@ -1,4 +1,4 @@
-import { api } from "./api.js" 
+import { api } from "./api.js"
 
 export async function getPopularMovies(page = 1) {
   const response = await api.get("/movies", {
@@ -9,7 +9,7 @@ export async function getPopularMovies(page = 1) {
 }
 
 export async function searchMovies(query, page = 1) {
-  const response = await api.get("/movie/search", {
+  const response = await api.get("/movies/search", {
     params: {
       q: query,
       page

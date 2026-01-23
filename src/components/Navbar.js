@@ -11,6 +11,7 @@ import { useFavorites } from "@/contexts/FavoritesContext"
 export default function Navbar() {
   const [search, setSearch] = useState("")
   const { isAuthenticated, loading, logout } = useAuth()
+
   const router = useRouter()
 
   const { favoritesCount } = useFavorites()
@@ -34,6 +35,11 @@ export default function Navbar() {
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === "Enter") {
+              router.push(`/movies?search=${search}`)
+            }
+          }}
           placeholder="Buscar filmes..."
           className="w-64 px-3 py-2 rounded bg-zinc-800 text-sm outline-none focus:ring-2 focus:ring-red-500"
         />
