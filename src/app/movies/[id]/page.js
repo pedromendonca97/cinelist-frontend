@@ -86,7 +86,7 @@ export default function MovieDetailsPage() {
       <div className="flex gap-6">
         <img
           src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-          className="w-64 rounded-lg"
+          className="w-75 rounded-lg"
           alt={movie.title}
         />
 

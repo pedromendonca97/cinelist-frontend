@@ -74,6 +74,17 @@ export default function RegisterPage() {
         >
           {loading ? "Criando..." : "Cadastrar"}
         </button>
+
+        <div className="mt-4 text-center text-sm text-zinc-400">
+          Já tem conta?{" "}
+          <a
+            href="/login"
+            className="text-red-500 hover:text-red-400 font-medium"
+          >
+            Entrar
+          </a>
+        </div>
+
       </form>
     </div>
   )

@@ -1,10 +1,9 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { login as loginRequest } from "@/services/auth"
 import { useAuth } from "@/contexts/AuthContext"
-import { useEffect } from "react"
+import { login as loginRequest } from "@/services/auth"
+import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -77,6 +76,17 @@ export default function LoginPage() {
         >
           {loading ? "Entrando..." : "Entrar"}
         </button>
+        
+        <div className="mt-4 text-center text-sm text-zinc-400">
+          Ainda não tem conta?{" "}
+          <a
+            href="/register"
+            className="text-red-500 hover:text-red-400 font-medium"
+          >
+            Criar conta
+          </a>
+        </div>
+
       </form>
     </div>
   )

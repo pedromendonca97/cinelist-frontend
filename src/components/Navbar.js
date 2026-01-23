@@ -2,10 +2,10 @@
 
 import Link from "next/link"
 
-import { useState, useEffect } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/contexts/AuthContext"
 import { useFavorites } from "@/contexts/FavoritesContext"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useEffect, useState } from "react"
 
 
 export default function Navbar() {
