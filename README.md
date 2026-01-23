@@ -60,8 +60,8 @@ Design feito com auxílio IA (v0 by Vercel)
 
 ## ▶️ Como rodar o projeto
 
-# Instalar dependências
+### Instalar dependências
 npm install
 
-# Rodar em desenvolvimento
+### Rodar em desenvolvimento
 npm run dev
