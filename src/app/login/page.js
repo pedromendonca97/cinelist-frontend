@@ -2,10 +2,13 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { login } from "@/services/auth"
+import { login as loginRequest } from "@/services/auth"
+import { useAuth } from "@/contexts/AuthContext"
+import { useEffect } from "react"
 
 export default function LoginPage() {
   const router = useRouter()
+  const { login, isAuthenticated, isLoading  } = useAuth()
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -18,9 +21,10 @@ export default function LoginPage() {
     setLoading(true)
 
     try {
-      const data = await login(email, password)
+      const data = await loginRequest(email, password)
 
-      localStorage.setItem("token", data.token)
+      // 🔥 ESSA LINHA RESOLVE O BUG
+      login(data.user, data.token)
 
       router.push("/movies")
     } catch (err) {
@@ -29,6 +33,12 @@ export default function LoginPage() {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      router.push("/movies")
+    }
+  }, [isLoading, isAuthenticated, router])
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-zinc-950">

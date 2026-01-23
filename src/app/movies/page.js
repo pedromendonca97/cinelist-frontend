@@ -2,48 +2,117 @@
 
 import { getPopularMovies } from "@/services/movies"
 import { useEffect, useState } from "react"
+import { useAuth } from "@/contexts/AuthContext"
+import { useRouter } from "next/navigation"
+import { useFavorites } from "@/contexts/FavoritesContext"
+import { addFavorite, removeFavorites } from "@/services/favorites"
+
+import Link from "next/link"
 
 export default function MoviesPage() {
   const [movies, setMovies] = useState([])
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(false)
 
+  const { favorites, reloadFavorites } = useFavorites()
+
+  const { isAuthenticated, loading: authLoading } = useAuth()
+  const router = useRouter()
+
+  function isMovieFavorite(movieId) {
+    return favorites.some(
+      fav => Number(fav.movie_id) === Number(movieId)
+    )
+  }
+
+  async function toggleFavorite(movie, event) {
+    event.stopPropagation()
+    event.preventDefault()
+
+    const favorite = isMovieFavorite(movie.id)
+
+    if (favorite) {
+      await removeFavorites(movie.id)
+    } else {
+      await addFavorite(movie)
+    }
+
+    reloadFavorites()
+  }
+
+
+  // 🔐 Proteção de rota
   useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      router.push("/login")
+    }
+  }, [authLoading, isAuthenticated, router])
+
+  // 🎬 Carregar filmes (somente se logado)
+  useEffect(() => {
+    if (!isAuthenticated) return
+
     async function loadMovies() {
       setLoading(true)
 
-      const data = await getPopularMovies(page)
-      setMovies(data.movies ?? [])
-
-      setLoading(false)
+      try {
+        const data = await getPopularMovies(page)
+        setMovies(data.movies ?? [])
+      } finally {
+        setLoading(false)
+      }
     }
 
     loadMovies()
-  }, [])
+  }, [isAuthenticated, page])
 
+  // ⏳ Enquanto valida autenticação
+  if (authLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <span>Carregando...</span>
+      </div>
+    )
+  }
+
+  // 🚫 Evita render enquanto redireciona
+  if (!isAuthenticated) {
+    return null
+  }
+
+  // ✅ CATÁLOGO NORMAL
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Filmes populares</h1>
 
-      {loading && <p>Carregando...</p>}
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {movies.map(movie => {
+        const favorite = isMovieFavorite(movie.id)
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {movies.map(movie => (
+        return (
           <div
             key={movie.id}
-            className="bg-zinc-900 rounded-lg overflow-hidden"
+            className="relative bg-zinc-900 rounded-lg overflow-hidden"
           >
-            <img
-              src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-              alt={movie.title}
-            />
+            <button
+              onClick={e => toggleFavorite(movie, e)}
+              className={`absolute top-2 right-2 z-10 p-1 rounded-full ${favorite ? "bg-red-600" : "bg-zinc-800"}`}
+            >
+              ❤️
+            </button>
 
-            <div className="p-2">
-              <h2 className="text-sm font-semibold">{movie.title}</h2>
-            </div>
+            <Link href={`/movies/${movie.id}`}>
+              <img
+                src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+                alt={movie.title}
+              />
+
+              <div className="p-2">
+                <h2 className="text-sm font-semibold">{movie.title}</h2>
+              </div>
+            </Link>
           </div>
-        ))}
-      </div>
+        )
+      })}
     </div>
+
   )
 }
