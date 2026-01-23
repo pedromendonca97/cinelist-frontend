@@ -52,14 +52,12 @@ export default function MoviesPage() {
     reloadFavorites()
   }
 
-  // 🔐 Proteção
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       router.push("/login")
     }
   }, [authLoading, isAuthenticated, router])
 
-  // 🎭 Carrega lista de gêneros (uma vez)
   useEffect(() => {
     if (!isAuthenticated) return
 
@@ -75,19 +73,16 @@ export default function MoviesPage() {
     loadGenres()
   }, [isAuthenticated])
 
-  // ✅ Se mudou busca ou gêneros, reseta lista/página
   const selectedGenresParam = useMemo(() => {
     return selectedGenres.length ? selectedGenres.join(",") : ""
   }, [selectedGenres])
 
   useEffect(() => {
-    // reset quando mudar query ou gêneros
     setMovies([])
     setPage(1)
     setHasMore(true)
   }, [searchQuery, selectedGenresParam])
 
-  // 🎬 Carrega filmes (popular | search | discover)
   useEffect(() => {
     if (!isAuthenticated) return
     if (!hasMore) return
@@ -98,10 +93,6 @@ export default function MoviesPage() {
       try {
         let data
 
-        // Regra simples (por enquanto):
-        // - se tem search -> usa /search
-        // - senão se tem gêneros -> usa /discover
-        // - senão -> populares
         if (searchQuery) {
           data = await searchMovies(searchQuery, page)
         } else if (selectedGenresParam) {
@@ -123,7 +114,6 @@ export default function MoviesPage() {
     loadMovies()
   }, [isAuthenticated, page, searchQuery, selectedGenresParam, hasMore])
 
-  // ♾️ Infinite scroll (último card)
   const lastMovieRef = useCallback(
     node => {
       if (loading) return
@@ -153,29 +143,39 @@ export default function MoviesPage() {
   return (
     <div className="p-6">
       {/* 🎯 Filtro por gênero */}
-      <div className="mb-6">
-        <h2 className="text-lg font-semibold mb-3">Filtrar por gênero</h2>
+      <div className="mt-6 mb-5">
+        <h2 className="text-sm font-semibold mb-3 text-zinc-300">
+          Filtrar por gênero
+        </h2>
 
-        <div className="flex flex-wrap gap-4">
-          {genres.map(genre => (
-            <label
-              key={genre.id}
-              className="flex items-center gap-2 text-sm cursor-pointer"
-            >
-              <input
-                type="checkbox"
-                checked={selectedGenres.includes(genre.id)}
-                onChange={() => {
+        <div className="flex flex-wrap gap-3">
+          {genres.map(genre => {
+            const selected = selectedGenres.includes(genre.id)
+
+            return (
+              <button
+                key={genre.id}
+                type="button"
+                onClick={() =>
                   setSelectedGenres(prev =>
                     prev.includes(genre.id)
                       ? prev.filter(g => g !== genre.id)
                       : [...prev, genre.id]
                   )
-                }}
-              />
-              {genre.name}
-            </label>
-          ))}
+                }
+                className={`
+            px-3 py-1.5 rounded-full text-sm transition
+            border
+            ${selected
+                    ? "bg-red-600 border-red-600 text-white"
+                    : "bg-zinc-900 border-zinc-700 text-zinc-300 hover:border-zinc-500"
+                  }
+          `}
+              >
+                {genre.name}
+              </button>
+            )
+          })}
         </div>
       </div>
 
