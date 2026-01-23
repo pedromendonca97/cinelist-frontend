@@ -1,54 +1,80 @@
 "use client"
 
-import MovieCard from "@/components/MovieCard"
+import Link from "next/link"
+import { useFavorites } from "@/contexts/FavoritesContext"
+import { removeFavorites } from "@/services/favorites"
+import { useAuth } from "@/contexts/AuthContext"
+import { useRouter } from "next/navigation"
+import { useEffect } from "react"
 
-export default function FavoritesView() {
-  // fake data por enquanto (depois vem do backend)
-  const favoriteMovies = [
-    { id: 1, title: "Interestelar" },
-    { id: 2, title: "O Senhor dos Anéis" },
-    { id: 3, title: "Clube da Luta" },
-  ]
+export default function FavoritesPage() {
+  const { favorites, loading, reloadFavorites } = useFavorites()
+  const { isAuthenticated, loading: authLoading } = useAuth()
+  const router = useRouter()
 
-  const hasFavorites = favoriteMovies.length > 0
+  // 🔐 Proteção de rota
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      router.push("/login")
+    }
+  }, [authLoading, isAuthenticated, router])
+
+  if (authLoading || loading) {
+    return <p className="p-6">Carregando...</p>
+  }
+
+  async function handleRemove(movieId) {
+    await removeFavorites(movieId)
+    reloadFavorites()
+  }
 
   return (
-    <div className="max-w-7xl mx-auto px-6">
-      <header className="mb-6">
-        <h1 className="text-2xl font-semibold">Meus favoritos</h1>
-        <p className="text-zinc-400 text-sm mt-1">
-          Filmes que você marcou como favoritos.
-        </p>
-      </header>
+    <div className="p-6 pt-20">
+      {/* 🔙 BOTÃO SEMPRE VISÍVEL */}
+      <button
+        onClick={() => router.push("/movies")}
+        className="mb-4 flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition"
+      >
+        ← Voltar para o catálogo
+      </button>
 
-      {hasFavorites ? (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {favoriteMovies.map((movie) => (
-            <MovieCard
-              key={movie.id}
-              movieId={movie.id}
-              title={movie.title}
-              defaultFavorite={true}
-            />
+      <h1 className="text-2xl font-bold mb-6">Meus favoritos</h1>
+
+      {/* 🟡 ESTADO VAZIO */}
+      {!favorites.length ? (
+        <p className="text-zinc-400">
+          Você ainda não favoritou nenhum filme.
+        </p>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {favorites.map(movie => (
+            <div
+              key={movie.movie_id}
+              className="relative bg-zinc-900 rounded-lg overflow-hidden"
+            >
+              <button
+                onClick={() => handleRemove(movie.movie_id)}
+                className="absolute top-2 right-2 z-10 p-1 rounded-full bg-red-600"
+              >
+                ❤️
+              </button>
+
+              <Link href={`/movies/${movie.movie_id}`}>
+                <img
+                  src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+                  alt={movie.movie_title}
+                />
+
+                <div className="p-2">
+                  <h2 className="text-sm font-semibold">
+                    {movie.movie_title}
+                  </h2>
+                </div>
+              </Link>
+            </div>
           ))}
         </div>
-      ) : (
-        <EmptyState />
       )}
-    </div>
-  )
-}
-
-function EmptyState() {
-  return (
-    <div className="flex flex-col items-center justify-center mt-24 text-center">
-      <div className="h-40 w-28 bg-zinc-800 rounded mb-6" />
-      <h2 className="text-lg font-medium mb-2">
-        Nenhum favorito ainda
-      </h2>
-      <p className="text-zinc-400 text-sm max-w-sm">
-        Explore o catálogo e marque filmes como favoritos para vê-los aqui.
-      </p>
     </div>
   )
 }
