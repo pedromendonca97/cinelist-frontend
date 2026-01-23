@@ -1,9 +1,9 @@
 "use client"
 
+import { useAuth } from "@/contexts/AuthContext"
 import { useFavorites } from "@/contexts/FavoritesContext"
 import { addFavorite, getFavorites, removeFavorites } from "@/services/favorites"
 import { getMovieById } from "@/services/movies"
-import { useAuth } from "@/contexts/AuthContext"
 
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -19,6 +19,10 @@ export default function MovieDetailsPage() {
   const [isFavorite, setIsFavorite] = useState(false)
   const [loading, setLoading] = useState(true)
 
+  const trailer = movie?.videos?.results?.find(
+    video => video.site === "YouTube" && video.type === "Trailer"
+  )
+
   // 🔐 Proteção de rota
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -26,7 +30,7 @@ export default function MovieDetailsPage() {
     }
   }, [authLoading, isAuthenticated, router])
 
-  // 🎬 Carregar filme + favoritos (somente se logado)
+  // 🎬 Carregar filme + favoritos
   useEffect(() => {
     if (!isAuthenticated) return
 
@@ -65,12 +69,10 @@ export default function MovieDetailsPage() {
 
       reloadFavorites()
     } catch (err) {
-      console.log(err?.response?.data)
       alert(err?.response?.data?.message || "Erro ao atualizar favorito")
     }
   }
 
-  // ⏳ Enquanto valida auth ou carrega dados
   if (authLoading || loading) {
     return <p className="p-6">Carregando...</p>
   }
@@ -88,27 +90,96 @@ export default function MovieDetailsPage() {
           alt={movie.title}
         />
 
-        <div>
+        <div className="flex-1">
           <h1 className="text-3xl font-bold mb-2">{movie.title}</h1>
 
-          <p className="text-zinc-400 mb-4">
-            ⭐ {movie.vote_average} • {movie.release_date}
-          </p>
+          <div className="flex gap-2 flex-wrap mt-2">
+            {movie.genres.map(genre => (
+              <span
+                key={genre.id}
+                className="text-xs bg-zinc-800 px-2 py-1 rounded"
+              >
+                {genre.name}
+              </span>
+            ))}
+          </div>
 
-          <p className="text-zinc-300 mb-6">{movie.overview}</p>
+          <div className="flex gap-4 text-sm text-zinc-400 mt-4">
+            <span>⏱ {movie.runtime} min</span>
+            <span>📅 {movie.release_date}</span>
+            <span>⭐ {movie.vote_average.toFixed(1)}</span>
+          </div>
+
+          <p className="text-zinc-300 mt-4 mb-6">{movie.overview}</p>
 
           <button
             onClick={handleFavorite}
             className={`px-4 py-2 rounded flex items-center gap-2 transition
-              ${isFavorite ? "bg-red-600 hover:bg-red-700" : "bg-zinc-700 hover:bg-zinc-600"}
+              ${isFavorite
+                ? "bg-red-600 hover:bg-red-700"
+                : "bg-zinc-700 hover:bg-zinc-600"}
             `}
           >
             ❤️ {isFavorite
               ? "Remover dos favoritos"
               : "Adicionar aos favoritos"}
           </button>
+
+          {/* 🎭 Elenco (logo abaixo do botão) */}
+          {movie.credits?.cast?.length > 0 && (
+            <div className="mt-6">
+              <h2 className="mb-3 text-sm font-semibold text-zinc-300">
+                Elenco principal
+              </h2>
+
+              <div className="flex gap-3 overflow-x-auto pb-2">
+                {movie.credits.cast.slice(0, 6).map(actor => (
+                  <div
+                    key={actor.id}
+                    className="min-w-[90px] text-center"
+                  >
+                    {actor.profile_path ? (
+                      <img
+                        src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`}
+                        alt={actor.name}
+                        className="w-[90px] h-[120px] object-cover rounded-md mb-1"
+                      />
+                    ) : (
+                      <div className="w-[90px] h-[120px] bg-zinc-800 rounded-md mb-1" />
+                    )}
+
+                    <p className="text-xs font-medium leading-tight">
+                      {actor.name}
+                    </p>
+
+                    <p className="text-[11px] text-zinc-400 leading-tight">
+                      {actor.character}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
+
+      {/* 🎞 Trailer */}
+      {trailer && (
+        <div className="mt-10">
+          <h2 className="text-xl font-semibold mb-4">Trailer</h2>
+
+          <div className="relative pb-[56.25%] h-0 overflow-hidden rounded-lg">
+            <iframe
+              src={`https://www.youtube.com/embed/${trailer.key}`}
+              title="Trailer"
+              className="absolute top-0 left-0 w-full h-full"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
