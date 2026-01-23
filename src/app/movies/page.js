@@ -6,6 +6,8 @@ import { useAuth } from "@/contexts/AuthContext"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useFavorites } from "@/contexts/FavoritesContext"
 import { addFavorite, removeFavorites } from "@/services/favorites"
+import { useRef, useCallback } from "react"
+
 import Link from "next/link"
 
 export default function MoviesPage() {
@@ -20,9 +22,27 @@ export default function MoviesPage() {
   const { isAuthenticated, loading: authLoading } = useAuth()
   const router = useRouter()
 
-  // 🔁 Resetar página ao mudar busca
+  const [hasMore, setHasMore] = useState(true)
+  const observer = useRef()
+
+  const lastMovieRef = useCallback(node => {
+    if (loading) return
+
+    if (observer.current) observer.current.disconnect()
+
+    observer.current = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && hasMore) {
+        setPage(prev => prev + 1)
+      }
+    })
+
+    if (node) observer.current.observe(node)
+  }, [loading, hasMore])
+
   useEffect(() => {
+    setMovies([])
     setPage(1)
+    setHasMore(true)
   }, [searchQuery])
 
   function isMovieFavorite(movieId) {
@@ -46,14 +66,12 @@ export default function MoviesPage() {
     reloadFavorites()
   }
 
-  // 🔐 Proteção de rota
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       router.push("/login")
     }
   }, [authLoading, isAuthenticated, router])
 
-  // 🎬 Carregar filmes (popular ou busca)
   useEffect(() => {
     if (!isAuthenticated) return
 
@@ -65,7 +83,15 @@ export default function MoviesPage() {
           ? await searchMovies(searchQuery, page)
           : await getPopularMovies(page)
 
-        setMovies(data.movies ?? [])
+        const newMovies = data.movies ?? []
+
+        setMovies(prev =>
+          page === 1 ? newMovies : [...prev, ...newMovies]
+        )
+
+        if (!newMovies.length) {
+          setHasMore(false)
+        }
       } finally {
         setLoading(false)
       }
@@ -121,20 +147,28 @@ export default function MoviesPage() {
       )}
 
       {/* 🎬 Grid */}
+      {loading && (
+        <p className="mt-6 text-center text-zinc-400">
+          Carregando mais filmes...
+        </p>
+      )}
+      
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {movies.map(movie => {
+        {movies.map((movie, index) => {
           const favorite = isMovieFavorite(movie.id)
+          const isLast = index === movies.length - 1
 
           return (
             <div
               key={movie.id}
+              ref={isLast ? lastMovieRef : null}
               className="relative bg-zinc-900 rounded-lg overflow-hidden"
             >
               <button
                 onClick={e => toggleFavorite(movie, e)}
                 className={`absolute top-2 right-2 z-10 p-1 rounded-full
-                  ${favorite ? "bg-red-600" : "bg-zinc-800"}
-                `}
+            ${favorite ? "bg-red-600" : "bg-zinc-800"}
+          `}
               >
                 ❤️
               </button>
