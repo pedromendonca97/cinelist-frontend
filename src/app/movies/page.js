@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
+import { Suspense } from "react"
 
 import { useAuth } from "@/contexts/AuthContext"
 import { useFavorites } from "@/contexts/FavoritesContext"
@@ -14,6 +15,9 @@ import {
   getGenres,
   discoverMovies
 } from "@/services/movies"
+
+import { Heart, Star, Loader2, Film, Sparkles } from "lucide-react"
+import Loading from "./loading"
 
 export default function MoviesPage() {
   const router = useRouter()
@@ -132,8 +136,9 @@ export default function MoviesPage() {
 
   if (authLoading) {
     return (
-      <div className="flex justify-center items-center h-screen">
-        <span>Carregando...</span>
+      <div className="flex flex-col items-center justify-center min-h-screen gap-4">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+        <span className="text-muted-foreground">Carregando...</span>
       </div>
     )
   }
@@ -141,88 +146,160 @@ export default function MoviesPage() {
   if (!isAuthenticated) return null
 
   return (
-    <div className="p-6">
-      {/* 🎯 Filtro por gênero */}
-      <div className="mt-6 mb-5">
-        <h2 className="text-sm font-semibold mb-3 text-zinc-300">
-          Filtrar por gênero
-        </h2>
-
-        <div className="flex flex-wrap gap-3">
-          {genres.map(genre => {
-            const selected = selectedGenres.includes(genre.id)
-
-            return (
-              <button
-                key={genre.id}
-                type="button"
-                onClick={() =>
-                  setSelectedGenres(prev =>
-                    prev.includes(genre.id)
-                      ? prev.filter(g => g !== genre.id)
-                      : [...prev, genre.id]
-                  )
-                }
-                className={`
-            px-3 py-1.5 rounded-full text-sm transition
-            border
-            ${selected
-                    ? "bg-red-600 border-red-600 text-white"
-                    : "bg-zinc-900 border-zinc-700 text-zinc-300 hover:border-zinc-500"
-                  }
-          `}
-              >
-                {genre.name}
-              </button>
-            )
-          })}
+    <div className="min-h-screen bg-background">
+      {/* Hero Section */}
+      <div className="relative bg-gradient-to-b from-primary/10 via-background to-background pt-8 pb-6 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center gap-3 mb-2">
+            <Sparkles className="w-6 h-6 text-primary" />
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+              {searchQuery ? `Resultados para "${searchQuery}"` : "Filmes Populares"}
+            </h1>
+          </div>
+          <p className="text-muted-foreground">
+            {searchQuery
+              ? "Encontre o filme perfeito para você"
+              : "Descubra os filmes mais populares do momento"}
+          </p>
         </div>
       </div>
 
-      {/* 🎬 Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {movies.map((movie, index) => {
-          const favorite = isMovieFavorite(movie.id)
-          const isLast = index === movies.length - 1
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
+        {/* Genre Filter */}
+        <div className="mb-8">
+          <h2 className="text-sm font-semibold mb-4 text-muted-foreground uppercase tracking-wider">
+            Filtrar por gênero
+          </h2>
 
-          return (
-            <div
-              key={movie.id}
-              ref={isLast ? lastMovieRef : null}
-              className="relative bg-zinc-900 rounded-lg overflow-hidden"
-            >
-              <button
-                onClick={e => toggleFavorite(movie, e)}
-                className={`absolute top-2 right-2 z-10 p-1 rounded-full ${favorite ? "bg-red-600" : "bg-zinc-800"
-                  }`}
-                title={favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+          <div className="flex flex-wrap gap-2">
+            {genres.map(genre => {
+              const selected = selectedGenres.includes(genre.id)
+
+              return (
+                <button
+                  key={genre.id}
+                  type="button"
+                  onClick={() =>
+                    setSelectedGenres(prev =>
+                      prev.includes(genre.id)
+                        ? prev.filter(g => g !== genre.id)
+                        : [...prev, genre.id]
+                    )
+                  }
+                  className={`
+                    px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200
+                    ${selected
+                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+                      : "bg-card border border-border text-muted-foreground hover:text-foreground hover:border-primary/50"
+                    }
+                  `}
+                >
+                  {genre.name}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Movies Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+          {movies.map((movie, index) => {
+            const favorite = isMovieFavorite(movie.id)
+            const isLast = index === movies.length - 1
+
+            return (
+              <div
+                key={movie.id}
+                ref={isLast ? lastMovieRef : null}
+                className="group relative animate-fade-in"
+                style={{ animationDelay: `${(index % 10) * 50}ms` }}
               >
-                ❤️
-              </button>
+                <Link href={`/movies/${movie.id}`} className="block">
+                  <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-card border border-border
+                    card-hover group-hover:border-primary/30">
+                    {/* Movie Poster */}
+                    {movie.poster_path ? (
+                      <img
+                        src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+                        alt={movie.title}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-muted">
+                        <Film className="w-12 h-12 text-muted-foreground" />
+                      </div>
+                    )}
 
-              <Link href={`/movies/${movie.id}`}>
-                <img
-                  src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-                  alt={movie.title}
-                />
+                    {/* Gradient Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent 
+                      opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                <div className="p-2">
-                  <h2 className="text-sm font-semibold">{movie.title}</h2>
+                    {/* Rating Badge */}
+                    {movie.vote_average > 0 && (
+                      <div className="absolute top-2 left-2 flex items-center gap-1 px-2 py-1 rounded-lg
+                        bg-black/60 backdrop-blur-sm text-xs font-semibold text-white">
+                        <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                        {movie.vote_average.toFixed(1)}
+                      </div>
+                    )}
+
+                    {/* Favorite Button */}
+                    <button
+                      onClick={e => toggleFavorite(movie, e)}
+                      className={`absolute top-2 right-2 p-2 rounded-full transition-all duration-200
+                        ${favorite
+                          ? "bg-primary text-primary-foreground animate-pulse-glow"
+                          : "bg-black/60 backdrop-blur-sm text-white hover:bg-primary hover:text-primary-foreground"
+                        }`}
+                      title={favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                    >
+                      <Heart className={`w-4 h-4 ${favorite ? "fill-current" : ""}`} />
+                    </button>
+
+                    {/* Title Overlay (visible on hover) */}
+                    <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-full 
+                      group-hover:translate-y-0 transition-transform duration-300">
+                      <h3 className="text-sm font-semibold text-white line-clamp-2">
+                        {movie.title}
+                      </h3>
+                    </div>
+                  </div>
+                </Link>
+
+                {/* Title (visible on mobile) */}
+                <div className="mt-2 px-1 sm:hidden">
+                  <h3 className="text-sm font-medium text-foreground line-clamp-1">
+                    {movie.title}
+                  </h3>
                 </div>
-              </Link>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* Empty State */}
+        {!loading && movies.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
+              <Film className="w-10 h-10 text-muted-foreground" />
             </div>
-          )
-        })}
+            <h3 className="text-lg font-semibold text-foreground mb-2">
+              Nenhum filme encontrado
+            </h3>
+            <p className="text-muted-foreground max-w-md">
+              Tente buscar por outro termo ou remover os filtros aplicados
+            </p>
+          </div>
+        )}
+
+        {/* Loading State */}
+        {loading && (
+          <div className="flex items-center justify-center py-12 gap-3">
+            <Loader2 className="w-6 h-6 text-primary animate-spin" />
+            <span className="text-muted-foreground">Carregando mais filmes...</span>
+          </div>
+        )}
       </div>
-
-      {/* estados */}
-      {!loading && movies.length === 0 && (
-        <p className="mt-8 text-zinc-400">Nenhum filme encontrado.</p>
-      )}
-
-      {loading && (
-        <p className="mt-6 text-center text-zinc-400">Carregando...</p>
-      )}
     </div>
   )
 }

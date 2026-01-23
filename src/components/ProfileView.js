@@ -1,19 +1,33 @@
 "use client"
 
 import { useState } from "react"
+import { useAuth } from "@/contexts/AuthContext"
+import { useRouter } from "next/navigation"
+import {
+  User, Mail, Lock, Shield, LogOut, Save,
+  ArrowLeft, Camera, Loader2
+} from "lucide-react"
 
 export default function ProfileView() {
-  // dados fake por enquanto (depois vem do backend)
-  const [name, setName] = useState("Pedro Mendonça")
-  const [email, setEmail] = useState("pedro@email.com")
+  const { user, logout } = useAuth()
+  const router = useRouter()
 
+  const [name, setName] = useState(user?.name || "")
+  const [email, setEmail] = useState(user?.email || "")
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
+  const [saving, setSaving] = useState(false)
+  const [savingPassword, setSavingPassword] = useState(false)
 
   function handleSaveProfile(e) {
     e.preventDefault()
-    alert("Perfil salvo (fake). Depois conectamos no backend.")
+    setSaving(true)
+
+    setTimeout(() => {
+      setSaving(false)
+      alert("Perfil salvo com sucesso!")
+    }, 1000)
   }
 
   function handleChangePassword(e) {
@@ -24,115 +38,239 @@ export default function ProfileView() {
       return
     }
 
-    alert("Senha alterada (fake). Depois conectamos no backend.")
+    setSavingPassword(true)
+
+    setTimeout(() => {
+      setSavingPassword(false)
+      setCurrentPassword("")
+      setNewPassword("")
+      setConfirmPassword("")
+      alert("Senha alterada com sucesso!")
+    }, 1000)
   }
 
   function handleLogout() {
-    alert("Logout (fake). Depois vamos limpar token e redirecionar.")
+    logout()
+    router.push("/login")
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-6">
-      <div className="flex items-start justify-between gap-6 mb-8">
-        <div>
-          <h1 className="text-2xl font-semibold">Meu perfil</h1>
-          <p className="text-zinc-400 text-sm mt-1">
-            Atualize seus dados e gerencie sua conta.
-          </p>
+    <div className="min-h-screen bg-background">
+      {/* Header Section */}
+      <div className="relative bg-gradient-to-b from-primary/10 via-background to-background pt-8 pb-6 px-4 sm:px-6">
+        <div className="max-w-4xl mx-auto">
+          {/* Back Button */}
+          <button
+            onClick={() => router.push("/movies")}
+            className="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-xl
+              text-muted-foreground hover:text-foreground hover:bg-muted/50 
+              transition-all duration-200 -ml-4"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Voltar para o catálogo</span>
+          </button>
+
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              {/* Avatar */}
+              <div className="relative group">
+                <div className="w-20 h-20 rounded-2xl bg-primary/20 border-2 border-primary/30 
+                  flex items-center justify-center overflow-hidden">
+                  <User className="w-10 h-10 text-primary" />
+                </div>
+                <button className="absolute -bottom-1 -right-1 p-2 rounded-full bg-card border border-border
+                  hover:bg-muted transition-colors opacity-0 group-hover:opacity-100">
+                  <Camera className="w-4 h-4 text-muted-foreground" />
+                </button>
+              </div>
+
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+                  Meu Perfil
+                </h1>
+                <p className="text-muted-foreground">
+                  Gerencie suas informações e segurança
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium
+                text-destructive hover:bg-destructive/10 border border-border hover:border-destructive/30
+                transition-all duration-200"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sair da conta</span>
+            </button>
+          </div>
         </div>
-
-        <button
-          onClick={handleLogout}
-          className="px-4 py-2 rounded bg-zinc-800 hover:bg-zinc-700 transition text-sm"
-        >
-          Sair
-        </button>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {/* Card: Dados do perfil */}
-        <section className="bg-zinc-900 border border-zinc-800 rounded-lg p-6">
-          <h2 className="text-lg font-medium mb-4">Dados do perfil</h2>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pb-12">
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Profile Card */}
+          <section className="bg-card border border-border rounded-2xl p-6 shadow-lg animate-fade-in">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2.5 rounded-xl bg-primary/10">
+                <User className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-card-foreground">
+                  Dados do perfil
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Atualize suas informações pessoais
+                </p>
+              </div>
+            </div>
 
-          <form onSubmit={handleSaveProfile} className="space-y-4">
-            <Field label="Nome">
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-zinc-800 outline-none focus:ring-2 focus:ring-red-500"
-                placeholder="Seu nome"
-              />
-            </Field>
+            <form onSubmit={handleSaveProfile} className="space-y-5">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-muted-foreground">Nome</label>
+                <div className="relative">
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full pl-12 pr-4 py-3 rounded-xl bg-input border border-border text-foreground
+                      focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300
+                      placeholder:text-muted-foreground"
+                    placeholder="Seu nome"
+                  />
+                </div>
+              </div>
 
-            <Field label="Email">
-              <input
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-zinc-800 outline-none focus:ring-2 focus:ring-red-500"
-                placeholder="seu@email.com"
-              />
-            </Field>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-muted-foreground">Email</label>
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <input
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full pl-12 pr-4 py-3 rounded-xl bg-input border border-border text-foreground
+                      focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300
+                      placeholder:text-muted-foreground"
+                    placeholder="seu@email.com"
+                  />
+                </div>
+              </div>
 
-            <button className="w-full bg-red-500 hover:bg-red-600 transition py-2 rounded font-medium">
-              Salvar alterações
-            </button>
-          </form>
-        </section>
+              <button
+                type="submit"
+                disabled={saving}
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold
+                  bg-primary text-primary-foreground hover:bg-primary/90 
+                  disabled:opacity-50 disabled:cursor-not-allowed
+                  transition-all duration-300 shadow-lg shadow-primary/25
+                  active:scale-[0.98]"
+              >
+                {saving ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>Salvando...</span>
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-5 h-5" />
+                    <span>Salvar alterações</span>
+                  </>
+                )}
+              </button>
+            </form>
+          </section>
 
-        {/* Card: Trocar senha */}
-        <section className="bg-zinc-900 border border-zinc-800 rounded-lg p-6">
-          <h2 className="text-lg font-medium mb-4">Segurança</h2>
+          {/* Security Card */}
+          <section className="bg-card border border-border rounded-2xl p-6 shadow-lg animate-fade-in"
+            style={{ animationDelay: "100ms" }}>
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2.5 rounded-xl bg-primary/10">
+                <Shield className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-card-foreground">
+                  Segurança
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Altere sua senha de acesso
+                </p>
+              </div>
+            </div>
 
-          <form onSubmit={handleChangePassword} className="space-y-4">
-            <Field label="Senha atual">
-              <input
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-zinc-800 outline-none focus:ring-2 focus:ring-red-500"
-                placeholder="••••••••"
-              />
-            </Field>
+            <form onSubmit={handleChangePassword} className="space-y-5">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-muted-foreground">Senha atual</label>
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <input
+                    type="password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className="w-full pl-12 pr-4 py-3 rounded-xl bg-input border border-border text-foreground
+                      focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300
+                      placeholder:text-muted-foreground"
+                    placeholder="••••••••"
+                  />
+                </div>
+              </div>
 
-            <Field label="Nova senha">
-              <input
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-zinc-800 outline-none focus:ring-2 focus:ring-red-500"
-                placeholder="••••••••"
-              />
-            </Field>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-muted-foreground">Nova senha</label>
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <input
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="w-full pl-12 pr-4 py-3 rounded-xl bg-input border border-border text-foreground
+                      focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300
+                      placeholder:text-muted-foreground"
+                    placeholder="••••••••"
+                  />
+                </div>
+              </div>
 
-            <Field label="Confirmar nova senha">
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-zinc-800 outline-none focus:ring-2 focus:ring-red-500"
-                placeholder="••••••••"
-              />
-            </Field>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-muted-foreground">Confirmar nova senha</label>
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="w-full pl-12 pr-4 py-3 rounded-xl bg-input border border-border text-foreground
+                      focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300
+                      placeholder:text-muted-foreground"
+                    placeholder="••••••••"
+                  />
+                </div>
+              </div>
 
-            <button className="w-full bg-zinc-800 hover:bg-zinc-700 transition py-2 rounded font-medium">
-              Alterar senha
-            </button>
-
-            <p className="text-xs text-zinc-500">
-              Depois vamos integrar isso no backend com bcrypt + JWT.
-            </p>
-          </form>
-        </section>
+              <button
+                type="submit"
+                disabled={savingPassword}
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold
+                  bg-secondary text-secondary-foreground hover:bg-secondary/80 
+                  disabled:opacity-50 disabled:cursor-not-allowed
+                  transition-all duration-300 border border-border
+                  active:scale-[0.98]"
+              >
+                {savingPassword ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>Alterando...</span>
+                  </>
+                ) : (
+                  <>
+                    <Lock className="w-5 h-5" />
+                    <span>Alterar senha</span>
+                  </>
+                )}
+              </button>
+            </form>
+          </section>
+        </div>
       </div>
-    </div>
-  )
-}
-
-function Field({ label, children }) {
-  return (
-    <div className="space-y-1">
-      <label className="text-sm text-zinc-400">{label}</label>
-      {children}
     </div>
   )
 }

@@ -1,31 +1,21 @@
-"use client"
-
 import "./globals.css"
+import { Inter } from "next/font/google"
+import ClientLayout from "@/components/ClientLayout"
 
-import Navbar from "@/components/Navbar"
-import { AuthProvider } from "@/contexts/AuthContext"
-import { FavoritesProvider } from "@/contexts/FavoritesContext"
-import { usePathname } from "next/navigation"
+const inter = Inter({ subsets: ["latin"] })
+
+export const metadata = {
+  title: "Cinelist - Seu catálogo de filmes",
+  description: "Descubra, explore e salve seus filmes favoritos",
+}
 
 export default function RootLayout({ children }) {
-  const pathname = usePathname()
-
-  const hideNavbar = ["/login", "/register"].includes(pathname)
-
   return (
-    <html lang="pt-BR">
-      <body>
-        <AuthProvider>
-          <FavoritesProvider>
-
-            {!hideNavbar && <Navbar />}
-
-            <main className={!hideNavbar ? "pt-20" : ""}>
-              {children}
-            </main>
-
-          </FavoritesProvider>
-        </AuthProvider>
+    <html lang="pt-BR" className={inter.className}>
+      <body className="min-h-screen">
+        <ClientLayout>
+          {children}
+        </ClientLayout>
       </body>
     </html>
   )
