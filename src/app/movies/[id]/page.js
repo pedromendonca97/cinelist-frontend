@@ -5,13 +5,20 @@ import { useFavorites } from "@/contexts/FavoritesContext"
 import { addFavorite, getFavorites, removeFavorites } from "@/services/favorites"
 import { getMovieById } from "@/services/movies"
 
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  Film,
+  Heart,
+  Loader2,
+  Play,
+  Star,
+  User
+} from "lucide-react"
+import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
-import Link from "next/link"
-import {
-  Heart, Star, Clock, Calendar, ArrowLeft, Play, Loader2,
-  Film, User
-} from "lucide-react"
 
 export default function MovieDetailsPage() {
   const { id } = useParams()
@@ -121,7 +128,7 @@ export default function MovieDetailsPage() {
           onClick={() => router.push("/movies")}
           className="inline-flex items-center gap-2 mb-8 px-4 py-2 rounded-xl
             text-muted-foreground hover:text-foreground hover:bg-muted/50 
-            transition-all duration-200"
+            transition-all duration-200 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Voltar para o catálogo</span>
