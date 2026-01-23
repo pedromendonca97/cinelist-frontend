@@ -15,7 +15,6 @@ export function AuthProvider({ children }) {
     if (token) {
       api.defaults.headers.common.Authorization = `Bearer ${token}`
 
-      // busca o usuário logado
       api
         .get("/me")
         .then(response => {

@@ -9,7 +9,7 @@ import { useEffect, useState } from "react"
 
 
 export default function Navbar() {
-  const { isAuthenticated, loading, logout } = useAuth()
+  const { isAuthenticated, loading, logout, user } = useAuth()
 
   const router = useRouter()
 
@@ -79,7 +79,15 @@ export default function Navbar() {
           )}
 
           {isAuthenticated && (
-            <Link href="/profile">Perfil</Link>
+            <span className="text-zinc-300">
+              Olá, 
+              <Link
+                href="/profile"
+                className="text-zinc-300 hover:text-white transition"
+              >
+                <strong> {user?.name}</strong>
+              </Link>
+            </span>
           )}
 
           {!isAuthenticated ? (
@@ -87,7 +95,7 @@ export default function Navbar() {
           ) : (
             <button
               onClick={handleLogout}
-              className="text-red-400 hover:text-red-500 transition"
+              className="text-red-400 hover:text-red-500 transition cursor-pointer"
             >
               Sair
             </button>
