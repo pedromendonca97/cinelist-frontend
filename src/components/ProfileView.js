@@ -1,12 +1,17 @@
 "use client"
 
-import { useState } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { useRouter } from "next/navigation"
 import {
-  User, Mail, Lock, Shield, LogOut, Save,
-  ArrowLeft, Camera, Loader2
+  ArrowLeft, Camera, Loader2,
+  Lock,
+  LogOut,
+  Mail,
+  Save,
+  Shield,
+  User
 } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
 
 export default function ProfileView() {
   const { user, logout } = useAuth()
@@ -64,7 +69,7 @@ export default function ProfileView() {
             onClick={() => router.push("/movies")}
             className="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-xl
               text-muted-foreground hover:text-foreground hover:bg-muted/50 
-              transition-all duration-200 -ml-4"
+              transition-all duration-200 -ml-4 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar para o catálogo</span>
@@ -79,7 +84,7 @@ export default function ProfileView() {
                   <User className="w-10 h-10 text-primary" />
                 </div>
                 <button className="absolute -bottom-1 -right-1 p-2 rounded-full bg-card border border-border
-                  hover:bg-muted transition-colors opacity-0 group-hover:opacity-100">
+                  hover:bg-muted transition-colors opacity-0 group-hover:opacity-100 cursor-pointer">
                   <Camera className="w-4 h-4 text-muted-foreground" />
                 </button>
               </div>
@@ -98,7 +103,7 @@ export default function ProfileView() {
               onClick={handleLogout}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium
                 text-destructive hover:bg-destructive/10 border border-border hover:border-destructive/30
-                transition-all duration-200"
+                transition-all duration-200 cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span>Sair da conta</span>
@@ -163,7 +168,7 @@ export default function ProfileView() {
                   bg-primary text-primary-foreground hover:bg-primary/90 
                   disabled:opacity-50 disabled:cursor-not-allowed
                   transition-all duration-300 shadow-lg shadow-primary/25
-                  active:scale-[0.98]"
+                  active:scale-[0.98] cursor-pointer"
               >
                 {saving ? (
                   <>
@@ -253,7 +258,7 @@ export default function ProfileView() {
                   bg-secondary text-secondary-foreground hover:bg-secondary/80 
                   disabled:opacity-50 disabled:cursor-not-allowed
                   transition-all duration-300 border border-border
-                  active:scale-[0.98]"
+                  active:scale-[0.98] cursor-pointer"
               >
                 {savingPassword ? (
                   <>
