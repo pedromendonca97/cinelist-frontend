@@ -1,5 +1,8 @@
 import "./globals.css"
+
 import { Inter } from "next/font/google"
+import { Toaster } from "sonner"
+
 import ClientLayout from "@/components/ClientLayout"
 
 const inter = Inter({ subsets: ["latin"] })
@@ -15,6 +18,13 @@ export default function RootLayout({ children }) {
       <body className="min-h-screen">
         <ClientLayout>
           {children}
+
+          <Toaster
+            richColors
+            position="top-center"
+            duration={2000}
+            theme="dark"
+          />
         </ClientLayout>
       </body>
     </html>

@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { toast } from "sonner"
 
 export default function ProfileView() {
   const { user, setUser, logout } = useAuth()
@@ -42,10 +43,10 @@ export default function ProfileView() {
         email
       }))
 
-      alert("Perfil atualizado com sucesso!")
+      toast.success("Perfil atualizado com sucesso!")
     } catch (err) {
       console.error(err)
-      alert("Erro ao atualizar perfil")
+      toast.error("Erro ao atualizar perfil")
     } finally {
       setSaving(false)
     }
@@ -76,9 +77,9 @@ export default function ProfileView() {
       setNewPassword("")
       setConfirmPassword("")
 
-      alert("Senha alterada com sucesso!")
+      toast.success("Senha alterada com sucesso!")
     } catch (err) {
-      alert(err.response?.data?.message || "Erro ao alterar senha")
+      toast.error(err.response?.data?.message || "Erro ao alterar senha")
     } finally {
       setSavingPassword(false)
     }
@@ -179,7 +180,7 @@ export default function ProfileView() {
                 disabled={saving}
                 className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold
                   bg-primary text-primary-foreground hover:bg-primary/90 
-                  disabled:opacity-50 transition-all"
+                  disabled:opacity-50 transition-all cursor-pointer"
               >
                 {saving ? (
                   <>
@@ -239,7 +240,7 @@ export default function ProfileView() {
                 type="submit"
                 disabled={savingPassword}
                 className="w-full py-3 rounded-xl bg-secondary text-secondary-foreground
-                  disabled:opacity-50 transition-all"
+                  disabled:opacity-50 transition-all cursor-pointer"
               >
                 {savingPassword ? "Alterando..." : "Alterar senha"}
               </button>
