@@ -18,3 +18,13 @@ export async function register(name, email, password) {
 
   return response.data
 }
+
+export async function update(name, email, password) {
+  const response = await api.patch("/update", {
+    name,
+    email,
+    password
+  })
+
+  return response
+}

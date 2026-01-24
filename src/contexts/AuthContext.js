@@ -1,7 +1,7 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState } from "react"
 import { api } from "@/services/api"
+import { createContext, useContext, useEffect, useState } from "react"
 
 const AuthContext = createContext({})
 
@@ -48,6 +48,7 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         user,
+        setUser,
         isAuthenticated: !!user,
         loading,
         login,
