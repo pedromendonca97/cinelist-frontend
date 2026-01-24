@@ -81,7 +81,7 @@ export default function RegisterPage() {
                   onChange={e => setName(e.target.value)}
                   className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-input border border-border text-foreground
                     focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300
-                    placeholder:text-muted-foreground"
+                    placeholder:text-muted-foreground focus:outline-none"
                   required
                 />
               </div>
@@ -98,7 +98,7 @@ export default function RegisterPage() {
                   onChange={e => setEmail(e.target.value)}
                   className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-input border border-border text-foreground
                     focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300
-                    placeholder:text-muted-foreground"
+                    placeholder:text-muted-foreground focus:outline-none"
                   required
                 />
               </div>
@@ -115,7 +115,7 @@ export default function RegisterPage() {
                   onChange={e => setPassword(e.target.value)}
                   className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-input border border-border text-foreground
                     focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300
-                    placeholder:text-muted-foreground"
+                    placeholder:text-muted-foreground focus:outline-none"
                   required
                 />
               </div>
