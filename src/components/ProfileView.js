@@ -164,14 +164,16 @@ export default function ProfileView() {
               <input
                 value={name}
                 onChange={e => setName(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-input border border-border"
+                className="w-full px-4 py-3 rounded-xl bg-input border border-border focus:outline-none
+                focus:border-primary focus:bg-muted focus:ring-2 focus:ring-primary/20 transition-all duration-300"
                 placeholder="Nome"
               />
 
               <input
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-input border border-border"
+                className="w-full px-4 py-3 rounded-xl bg-input border border-border focus:outline-none
+                focus:border-primary focus:bg-muted focus:ring-2 focus:ring-primary/20 transition-all duration-300"
                 placeholder="Email"
               />
 
@@ -217,7 +219,8 @@ export default function ProfileView() {
                 placeholder="Senha atual"
                 value={currentPassword}
                 onChange={e => setCurrentPassword(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-input border border-border"
+                className="w-full px-4 py-3 rounded-xl bg-input border border-border focus:outline-none
+                focus:border-primary focus:bg-muted focus:ring-2 focus:ring-primary/20 transition-all duration-300"
               />
 
               <input
@@ -225,7 +228,8 @@ export default function ProfileView() {
                 placeholder="Nova senha"
                 value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-input border border-border"
+                className="w-full px-4 py-3 rounded-xl bg-input border border-border focus:outline-none
+                focus:border-primary focus:bg-muted focus:ring-2 focus:ring-primary/20 transition-all duration-300"
               />
 
               <input
@@ -233,7 +237,8 @@ export default function ProfileView() {
                 placeholder="Confirmar nova senha"
                 value={confirmPassword}
                 onChange={e => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-input border border-border"
+                className="w-full px-4 py-3 rounded-xl bg-input border border-border focus:outline-none
+                focus:border-primary focus:bg-muted focus:ring-2 focus:ring-primary/20 transition-all duration-300"
               />
 
               <button

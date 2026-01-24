@@ -60,7 +60,7 @@ export default function Navbar() {
               onBlur={() => setIsSearchFocused(false)}
               placeholder="Buscar filmes..."
               className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-muted/50 border border-border text-sm 
-                focus:border-primary focus:bg-muted focus:ring-2 focus:ring-primary/20 
+                focus:outline-none focus:border-primary focus:bg-muted focus:ring-2 focus:ring-primary/20 
                 transition-all duration-300 placeholder:text-muted-foreground"
             />
             {search && (
